@@ -1,0 +1,41 @@
+
+name: Build Windows Executable
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+
+      - name: Build Windows Executable
+        run: |
+          pyinstaller --noconsole --onefile --clean --name "PUP_Visitor_Management" pup_visitor_management.py
+
+      - name: Create ZIP File
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist/PUP_Visitor_Management.exe" -DestinationPath "dist/PUP_Visitor_Management_Windows.zip" -Force
+
+      - name: Upload ZIP Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PUP_Visitor_Management_Windows
+          path: dist/PUP_Visitor_Management_Windows.zip
+          if-no-files-found: error
